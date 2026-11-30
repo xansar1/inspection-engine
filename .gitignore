@@ -40,3 +40,38 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 supabase/.temp/
+
+# Inspection ML private datasets
+/ml-engine/data/raw/
+/ml-engine/data/processed/
+/ml-engine/models/
+
+# Inspection ML local environment
+/ml-engine/.venv/
+/ml-engine/**/__pycache__/
+*.py[cod]
+
+# Private inspection and research data
+/ml-engine/data/raw/
+/ml-engine/data/processed/
+/ml-engine/data/human_reviews/
+/ml-engine/data/human_reviews_v4_3/
+
+# Generated audit reports
+/ml-engine/reports/
+
+# Local-only Supabase data access utilities
+/ml-engine/src/check-data-access.mjs
+/ml-engine/src/collect-data.mjs
+
+# Local review and generated outputs
+/ml-engine/data/human_reviews/
+/ml-engine/data/human_reviews_v4_3/
+/ml-engine/reports/
+
+# Local-only Supabase migration - do not commit
+/supabase/migrations/20261126072744_workspace_settings_and_staff_preferences.sql
+
+# Local-only research configuration pending publication approval
+/ml-engine/data/source_aliases.json
+/ml-engine/data/source_metadata_overrides.json
