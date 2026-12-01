@@ -8,17 +8,25 @@ Run from the repository root, or import from another Python module.
 from __future__ import annotations
 
 import json
+import os
+import os
 import re
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_KB = (
-    ROOT
-    / "ml-engine"
-    / "data"
-    / "processed"
-    / "inspection_knowledge_base_integrated_v14.json"
+
+DEFAULT_KB = Path(
+    os.environ.get(
+        "INSPECTION_KNOWLEDGE_BASE_PATH",
+        str(
+            ROOT
+            / "ml-engine"
+            / "data"
+            / "processed"
+            / "inspection_knowledge_base_integrated_v14.json"
+        ),
+    )
 )
 
 
@@ -33,8 +41,9 @@ def _normalise(value: str) -> str:
 class InspectionKnowledgeEngine:
     """Read-only lookup/search over the integrated inspection knowledge JSON."""
 
-    def __init__(self, knowledge_path: str | Path = DEFAULT_KB):
-        self.path = Path(knowledge_path).expanduser()
+    def __init__(self, knowledge_path: str | Path | None = None):
+        configured_path = knowledge_path or os.getenv("INSPECTION_KNOWLEDGE_BASE_PATH") or DEFAULT_KB
+        self.path = Path(configured_path).expanduser()
         if not self.path.is_absolute():
             self.path = Path.cwd() / self.path
         if not self.path.exists():
