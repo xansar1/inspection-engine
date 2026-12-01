@@ -16,6 +16,7 @@ import {
   type CheckpointAssessment,
   type InspectionCheckpoint,
 } from "./checklist-model";
+import CheckpointTechnicalGuidance from "./CheckpointTechnicalGuidance";
 
 export type LocalEvidence = {
   id: string;
@@ -196,6 +197,10 @@ export default function CheckpointAssessmentCard({
           {statusLabel}
         </span>
       </div>
+
+      <CheckpointTechnicalGuidance
+        checkpointNo={checkpoint.checkpoint_no}
+      />
 
       {checkpoint.is_conditional && (
         <div className="mt-4 rounded-xl border border-[#EEECE5] bg-[#FCFBF7] p-3">
