@@ -7,13 +7,17 @@ This API exposes reference guidance only. It does not make inspection decisions.
 """
 from __future__ import annotations
 
+import logging
+import os
 from typing import Any
-from fastapi.middleware.cors import CORSMiddleware
 
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from knowledge_engine import InspectionKnowledgeEngine, KnowledgeBaseError
+from knowledge_engine import InspectionKnowledgeEngine
+
+logger = logging.getLogger(__name__)
 
 app = FastAPI(
     title="Inspection Engine Knowledge API",
@@ -47,12 +51,25 @@ startup_error: str | None = None
 def load_knowledge_base() -> None:
     """Load and validate the knowledge base once when the API starts."""
     global engine, startup_error
+
     try:
+        logger.info(
+            "Loading knowledge base from configured path: %s",
+            os.getenv("INSPECTION_KNOWLEDGE_BASE_PATH", "DEFAULT_KB")
+        )
+
         engine = InspectionKnowledgeEngine()
         startup_error = None
-    except KnowledgeBaseError as exc:
+
+        logger.info(
+            "Knowledge base loaded successfully. Checkpoints: %s",
+            engine.status_summary()["checkpoint_count"]
+        )
+
+    except Exception as exc:
         engine = None
-        startup_error = str(exc)
+        startup_error = f"{type(exc).__name__}: {exc}"
+        logger.exception("KNOWLEDGE BASE STARTUP FAILED")
 
 
 def get_engine() -> InspectionKnowledgeEngine:
