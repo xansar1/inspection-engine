@@ -22,9 +22,9 @@ import {
 } from "@/app/_components/DemoModuleShell";
 
 import { createClient } from "@/lib/supabase/client";
+import { fetchAllRowsForIds } from "@/lib/supabase/fetch-all";
 import { getInspectionActor } from "@/lib/supabase/staff";
-
-type SafetyStatus = "Cleared" | "Hold" | "Not assessed";
+import { getSafetyStatus, type SafetyStatus } from "./safety-status";
 
 type Report = {
   id: string;
@@ -105,12 +105,6 @@ function formatDate(value: string | null | undefined) {
     month: "short",
     year: "numeric",
   });
-}
-
-function getSafetyStatus(value: string | null | undefined): SafetyStatus {
-  if (value === "cleared") return "Cleared";
-  if (value === "hold" || value === "not_cleared") return "Hold";
-  return "Not assessed";
 }
 
 function getInspectionLabel(status: string) {
@@ -241,12 +235,17 @@ export default function ReportsPage() {
           )
           .in("inspection_id", inspectionIds),
 
-        supabase
-          .from("checkpoint_results")
-          .select(
-            "inspection_id, checkpoint_no, result_status, issue_description, observation, recorded_value, expected_value"
-          )
-          .in("inspection_id", inspectionIds),
+        fetchAllRowsForIds<CheckpointRow>(inspectionIds, (ids, from, to) =>
+          supabase
+            .from("checkpoint_results")
+            .select(
+              "inspection_id, checkpoint_no, result_status, issue_description, observation, recorded_value, expected_value"
+            )
+            .in("inspection_id", ids)
+            .order("inspection_id")
+            .order("checkpoint_no")
+            .range(from, to)
+        ),
 
         supabase
           .from("inspection_checkpoints")
@@ -273,7 +272,7 @@ export default function ReportsPage() {
 
       const vehicles = (vehiclesResult.data ?? []) as VehicleRow[];
       const ratings = (ratingsResult.data ?? []) as RatingRow[];
-      const checkpointResults = (checkpointsResult.data ?? []) as CheckpointRow[];
+      const checkpointResults = checkpointsResult.data;
       const checkpointDefinitions = (definitionsResult.data ??
         []) as CheckpointDefinition[];
       const reviews = (reviewsResult.data ?? []) as ReviewRow[];
@@ -380,6 +379,8 @@ export default function ReportsPage() {
       title="Inspection Reports"
       description="Review vehicle inspection records, condition scores and safety clearance decisions."
       icon={FileText}
+      modeLabel="LIVE DATA"
+      notice="Live inspection records, ratings and quality reviews connected through Supabase."
     >
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <DemoMetricCard

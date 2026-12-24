@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { isMissingSession } from "@/lib/supabase/auth-session";
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -25,7 +26,7 @@ export async function middleware(request: NextRequest) {
   );
 
   const { data, error } = await supabase.auth.getUser();
-  if (error) {
+  if (error && !isMissingSession(error)) {
     return NextResponse.json(
       { error: "Test Mode authentication could not be verified." },
       { status: 503 }

@@ -2,7 +2,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
   LayoutDashboard, Bike, ClipboardCheck, Wrench, ShieldCheck,
@@ -16,6 +16,7 @@ import {
 } from "recharts";
 import AuthControls from "@/app/_components/AuthControls";
 import { createClient } from "@/lib/supabase/client";
+import { getInspectionActor } from "@/lib/supabase/staff";
 
 type Vehicle = {
   id: string;
@@ -166,6 +167,7 @@ function timeAgo(value: string | null) {
 
 export default function Dashboard() {
   const pathname = usePathname();
+  const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
 
   const [menuOpen, setMenuOpen] = useState(false);
@@ -182,7 +184,15 @@ export default function Dashboard() {
     setLoading(true);
     setError("");
 
+    let redirecting = false;
     try {
+      const actor = await getInspectionActor(supabase);
+      if (!actor) {
+        redirecting = true;
+        router.replace("/login");
+        return;
+      }
+
       const [
         vehiclesResult,
         inspectionsResult,
@@ -233,9 +243,10 @@ export default function Dashboard() {
           : "Dashboard data could not be loaded."
       );
     } finally {
-      setLoading(false);
+      // Keep the loading state while the login page opens, so no empty totals flash.
+      if (!redirecting) setLoading(false);
     }
-  }, [supabase]);
+  }, [router, supabase]);
 
   useEffect(() => {
     void loadDashboard();

@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bike, Loader2, LockKeyhole, ShieldAlert } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
+import { isMissingSession } from "@/lib/supabase/auth-session";
 import { getInspectionActor } from "@/lib/supabase/staff";
 
 export default function LoginPage() {
@@ -24,7 +25,7 @@ export default function LoginPage() {
     void (async () => {
       try {
         const { data, error } = await supabase.auth.getUser();
-        if (error) {
+        if (error && !isMissingSession(error)) {
           throw new Error(`Existing session could not be verified: ${error.message}`);
         }
         if (!data.user) return;

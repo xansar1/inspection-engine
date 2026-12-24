@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 
 import { createClient } from "@/lib/supabase/client";
+import { fetchAllRowsForIds } from "@/lib/supabase/fetch-all";
 import { getInspectionActor } from "@/lib/supabase/staff";
 
 import {
@@ -297,12 +298,17 @@ export default function QualityControlPage() {
           )
           .in("inspection_id", inspectionIds),
 
-        supabase
-          .from("checkpoint_results")
-          .select(
-            "id, inspection_id, checkpoint_no, result_status, issue_description, observation, applicable, expected_value, recorded_value"
-          )
-          .in("inspection_id", inspectionIds),
+        fetchAllRowsForIds<CheckpointResult>(inspectionIds, (ids, from, to) =>
+          supabase
+            .from("checkpoint_results")
+            .select(
+              "id, inspection_id, checkpoint_no, result_status, issue_description, observation, applicable, expected_value, recorded_value"
+            )
+            .in("inspection_id", ids)
+            .order("inspection_id")
+            .order("checkpoint_no")
+            .range(from, to)
+        ),
 
         supabase
           .from("inspection_checkpoints")
@@ -354,9 +360,7 @@ export default function QualityControlPage() {
       setVehicles((vehicleResponse.data ?? []) as Vehicle[]);
       setInspectors((inspectorResponse.data ?? []) as Profile[]);
       setRatings((ratingResponse.data ?? []) as VehicleRating[]);
-      setResults(
-        (resultResponse.data ?? []) as CheckpointResult[]
-      );
+      setResults(resultResponse.data);
       setCheckpoints(
         (checkpointResponse.data ?? []) as Checkpoint[]
       );

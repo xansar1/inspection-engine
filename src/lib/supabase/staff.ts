@@ -1,5 +1,6 @@
 import type { User } from "@supabase/supabase-js";
 import type { createClient } from "./client";
+import { isMissingSession } from "./auth-session.ts";
 
 type SupabaseBrowserClient = ReturnType<typeof createClient>;
 
@@ -22,7 +23,7 @@ export async function getInspectionActor(
   supabase: SupabaseBrowserClient
 ): Promise<InspectionActor | null> {
   const { data: authData, error: authError } = await supabase.auth.getUser();
-  if (authError) {
+  if (authError && !isMissingSession(authError)) {
     throw new Error(`Authentication check failed: ${authError.message}`);
   }
   if (!authData.user) return null;
