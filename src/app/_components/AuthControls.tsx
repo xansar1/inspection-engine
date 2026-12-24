@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ClipboardCheck, LogOut, Loader2, UserRound } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import { isMissingSession } from "@/lib/supabase/auth-session";
 import {
   getInspectionActor,
   type InspectionActor,
@@ -36,7 +37,7 @@ export default function AuthControls() {
     void (async () => {
       try {
         const { data, error } = await supabase.auth.getUser();
-        if (error) {
+        if (error && !isMissingSession(error)) {
           throw new Error(`Account status could not be checked: ${error.message}`);
         }
         if (!data.user) {

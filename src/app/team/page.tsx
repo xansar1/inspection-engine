@@ -268,6 +268,8 @@ export default function TeamPage() {
       title="Team Members"
       description="Manage your workshop team and view staff roles, account status and workload."
       icon={Users}
+      modeLabel="LIVE DATA"
+      notice="Live staff accounts and workload connected through Supabase."
     >
       <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <DemoMetricCard
